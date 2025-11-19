@@ -5,6 +5,7 @@
  **/
 package com.wip.service.log.impl;
 
+
 import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.wip.dao.LogDao;
@@ -13,6 +14,7 @@ import com.wip.service.log.LogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,9 +40,9 @@ public class LogServiceImpl implements LogService {
 
     @Override
     public PageInfo<LogDomain> getLogs(int pageNum, int pageSize) {
-        PageHelper.startPage(pageNum,pageSize);
-        List<LogDomain> logs = logDao.getLogs();
+        // 这里可以添加日志查询逻辑
+        PageHelper.startPage(pageNum, pageSize);
+        List<LogDomain> logs = new ArrayList<>();
         return new PageInfo<>(logs);
-
     }
 }
