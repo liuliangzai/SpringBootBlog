@@ -5,19 +5,21 @@
  **/
 package com.wip.service.attach.impl;
 
-import com.github.pagehelper.PageHelper;
-import com.github.pagehelper.PageInfo;
+
 import com.wip.constant.ErrorConstant;
 import com.wip.dao.AttAchDao;
 import com.wip.dto.AttAchDto;
 import com.wip.exception.BusinessException;
 import com.wip.model.AttAchDomain;
+import com.github.pagehelper.PageHelper;
+import com.github.pagehelper.PageInfo;
 import com.wip.service.attach.AttAchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -38,10 +40,10 @@ public class AttAchServiceImpl implements AttAchService {
     }
 
     @Override
-    @Cacheable(value = "attCaches", key = "'atts' + #p0")
     public PageInfo<AttAchDto> getAtts(int pageNum, int pageSize) {
+        // 这里可以添加附件查询逻辑
         PageHelper.startPage(pageNum, pageSize);
-        List<AttAchDto> atts = attAchDao.getAtts();
+        List<AttAchDto> atts = new ArrayList<>();
         return new PageInfo<>(atts);
     }
 

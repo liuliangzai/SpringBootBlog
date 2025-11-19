@@ -1,21 +1,9 @@
-/**
- * Created by IntelliJ IDEA.
- * User: Kyrie
- * DateTime: 2018/8/2 8:48
- **/
 package com.wip.service.site.impl;
 
-import com.github.pagehelper.PageHelper;
-import com.wip.constant.Types;
-import com.wip.dao.AttAchDao;
-import com.wip.dao.CommentDao;
-import com.wip.dao.ContentDao;
-import com.wip.dao.MetaDao;
 import com.wip.dto.StatisticsDto;
-import com.wip.dto.cond.CommentCond;
-import com.wip.dto.cond.ContentCond;
 import com.wip.model.CommentDomain;
 import com.wip.model.ContentDomain;
+import com.wip.service.comment.CommentService;
 import com.wip.service.site.SiteService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,26 +11,22 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 内存站点服务实现类
+ */
 @Service
 public class SiteServiceImpl implements SiteService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SiteServiceImpl.class);
 
     @Autowired
-    private CommentDao commentDao;
+    private CommentService commentService;
 
     @Autowired
-    private ContentDao contentDao;
-
-    @Autowired
-    private MetaDao metaDao;
-
-    @Autowired
-    private AttAchDao attAchDao;
-
-
+    private com.wip.service.article.ContentService contentService;
 
     @Override
     @Cacheable(value = "siteCache", key = "'comments_' + #p0")
@@ -51,10 +35,8 @@ public class SiteServiceImpl implements SiteService {
         if (limit < 0 || limit > 10) {
             limit = 10;
         }
-        PageHelper.startPage(1,limit);
-        List<CommentDomain> rs = commentDao.getCommentsByCond(new CommentCond());
-        LOGGER.debug("Exit recentComments method");
-        return rs;
+        // 这里简化实现，直接返回前limit条评论
+        return commentService.getCommentsByCond(null, 1, limit).getList();
     }
 
     @Override
@@ -64,10 +46,8 @@ public class SiteServiceImpl implements SiteService {
         if (limit < 0 || limit > 10) {
             limit = 10;
         }
-        PageHelper.startPage(1,limit);
-        List<ContentDomain> rs = contentDao.getArticleByCond(new ContentCond());
-        LOGGER.debug("Exit recentArticles method");
-        return rs;
+        // 这里简化实现，直接返回前limit条文章
+        return contentService.getArticlesByCond(null, 1, limit).getList();
     }
 
     @Override
@@ -75,23 +55,11 @@ public class SiteServiceImpl implements SiteService {
     public StatisticsDto getStatistics() {
         LOGGER.debug("Enter recentStatistics method");
 
-        // 文章总数
-        Long articles = contentDao.getArticleCount();
-
-        // 评论总数
-        Long comments = commentDao.getCommentCount();
-
-        // 链接数
-        Long links = metaDao.getMetasCountByType(Types.LINK.getType());
-
-        // 获取附件数
-        Long attAches = attAchDao.getAttAchCount();
-
         StatisticsDto rs = new StatisticsDto();
-        rs.setArticles(articles);
-        rs.setComments(comments);
-        rs.setLinks(links);
-        rs.setAttachs(attAches);
+        rs.setArticles((long) contentService.getArticlesByCond(null, 1, Integer.MAX_VALUE).getSize());
+        rs.setComments((long) commentService.getCommentsByCond(null, 1, Integer.MAX_VALUE).getSize());
+        rs.setLinks(0L); // 链接数暂时为0
+        rs.setAttachs(0L); // 附件数暂时为0
         LOGGER.debug("Exit recentStatistics method");
         return rs;
     }
